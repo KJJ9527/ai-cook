@@ -1,0 +1,27 @@
+[project]
+name = "ai-cook"
+version = "0.1.0"
+description = "Agent backend service built with FastAPI + LangGraph"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "pydantic-settings>=2.7",
+    "langgraph>=0.6",
+    "langchain-core>=0.3",
+    "langchain-openai>=0.3",
+    "sqlalchemy[asyncio]>=2.0",
+    "aiosqlite>=0.20",
+    "aiomysql>=0.2",
+    "pyjwt>=2.9",
+    "pwdlib[argon2]>=0.2",
+    "email-validator>=2.2",
+]
+
+[project.scripts]
+ai-cook = "ai_cook.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
