@@ -13,6 +13,8 @@ dist/
 *.db
 *.db-journal
 *.sqlite3
+# 本地上传的图片/视频
+data/
 
 # 工具缓存
 .pytest_cache/

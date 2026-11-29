@@ -33,8 +33,10 @@ async def get_current_user(
 
     try:
         payload = decode_token(credentials.credentials)
+    except jwt.ExpiredSignatureError:
+        raise _unauthorized("Token 已过期") from None
     except jwt.PyJWTError:
-        raise _unauthorized("Token 无效或已过期") from None
+        raise _unauthorized("Token 无效") from None
 
     if payload.get("type") != "access":
         raise _unauthorized("Token 类型不正确")

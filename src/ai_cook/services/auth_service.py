@@ -17,7 +17,7 @@ from ai_cook.core.security import (
     verify_password,
 )
 from ai_cook.infra.models import RefreshToken, User, utcnow
-from ai_cook.services.errors import EmailAlreadyExists
+from ai_cook.services.errors import EmailAlreadyExists, PhoneAlreadyExists
 
 
 @dataclass(frozen=True)
@@ -32,12 +32,23 @@ class AuthService:
         self._db = db
         self._settings = settings or get_settings()
 
-    async def register(self, email: str, password: str, nickname: str | None = None) -> User:
-        email = email.strip().lower()
-        if await self._db.scalar(select(User.id).where(User.email == email)) is not None:
-            raise EmailAlreadyExists(email)
+    async def register(
+        self,
+        phone: str,
+        password: str,
+        nickname: str | None = None,
+        email: str | None = None,
+    ) -> User:
+        if await self._db.scalar(select(User.id).where(User.phone == phone)) is not None:
+            raise PhoneAlreadyExists(phone)
+
+        email = email.strip().lower() if email else None
+        if email is not None:
+            if await self._db.scalar(select(User.id).where(User.email == email)) is not None:
+                raise EmailAlreadyExists(email)
 
         user = User(
+            phone=phone,
             email=email,
             password_hash=await to_thread.run_sync(hash_password, password),
             nickname=nickname,
@@ -47,8 +58,8 @@ class AuthService:
         await self._db.refresh(user)
         return user
 
-    async def authenticate(self, email: str, password: str) -> User | None:
-        user = await self._db.scalar(select(User).where(User.email == email.strip().lower()))
+    async def authenticate(self, phone: str, password: str) -> User | None:
+        user = await self._db.scalar(select(User).where(User.phone == phone))
         if user is None or not user.is_active:
             return None
         verified = await to_thread.run_sync(verify_password, password, user.password_hash)
